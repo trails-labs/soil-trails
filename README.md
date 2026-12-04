@@ -9,7 +9,6 @@ A personal project to document soil and water samples collected from various sta
 ## 🌐 Website
 
 - https://soil.trails.click/
-- https://me-soumen.github.io/soil-trails/
 
 ---
 
