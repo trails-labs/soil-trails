@@ -1,6 +1,7 @@
 import { backupDatabase, fetchFileContent, uploadNewFile, updateFile, deleteFile } from '../services/api.js';
 import { sendEmailNotification } from '../utils/notifications.js';
 import { logError, logInfo } from '../utils/logger.js';
+import { trackClick } from '../analytics.js';
 
 const carousel = document.getElementById('state-carousel');
 const sampleSection = document.getElementById('sample-section');
@@ -88,6 +89,7 @@ function populateStates() {
 		tile.innerHTML = stateTileHTML;
 
 		tile.addEventListener('click', () => {
+			trackClick(`state: ${state.state}`);
 			document.querySelectorAll('.state-tile').forEach(el => el.classList.remove('active'));
 			tile.classList.add('active');
 			populateSamples(state);
@@ -280,6 +282,7 @@ async function deleteSample(stateCode, sampleId, password) {
             const base64Content = btoa(JSON.stringify(data, null, 2));
             const response = await updateFile(dbUrl, db.sha, base64Content, password);
             logInfo('delete_sample', 'Database updated successfully', { stateCode, sampleId });
+            trackClick('sample deleted');
             // Success email notification with deleted sample details
             try { sendEmailNotification('delete_success', { action: 'delete', stateCode, sampleId, sample: sampleToDelete }); } catch (_) {}
             return response;

@@ -1,6 +1,7 @@
 import { backupDatabase, fetchFileContent, uploadNewFile, updateFile } from '../services/api.js';
 import { sendEmailNotification } from '../utils/notifications.js';
 import { logError, logInfo } from '../utils/logger.js';
+import { trackClick } from '../analytics.js';
 
 var config = JSON.parse(localStorage.getItem('appConfig'));
 
@@ -146,6 +147,7 @@ export async function addNewSample(stateCode, sampleData, images, password) {
     try {
         const response = await updateFile(dbUrl, db.sha, updatedBase64Content, password);
         logInfo('add_sample', 'Database updated successfully', { stateCode, newId: sample.id });
+        trackClick('sample added');
         // Success email notification
         try { sendEmailNotification('add_success', { action: 'add', stateCode, sampleId: sample.id, sample }); } catch (_) {}
         return response;
